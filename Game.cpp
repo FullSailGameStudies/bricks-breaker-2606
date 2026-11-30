@@ -19,6 +19,13 @@ void Game::Reset()
 	ball.color = ConsoleColor::Cyan;
 	ResetBall();
 
+	//if reseting, delete all bricks before replacing!
+	for (int i = 0; i < bricks.size(); i++)
+	{
+		bricks.erase(bricks.begin() + i);
+	}
+
+
 	// TODO #2 - Add this brick and 4 more bricks to the vector
 	
 	for (int i = 0; i < 5; i++)
@@ -33,9 +40,6 @@ void Game::Reset()
 
 		bricks.push_back(brick);
 	}
-
-	//brick.x_position = 11;
-	//bricks->push_back(brick);
 
 }
 
@@ -91,24 +95,27 @@ void Game::Render() const
 void Game::CheckCollision()
 {
 	// TODO #4 - Update collision to check all bricks
-	for (auto& brick : bricks)
+	for (int i = 0; i < bricks.size(); i++)
 	{
-		if (brick.Contains(ball.x_position + ball.x_velocity, ball.y_position + ball.y_velocity))
+		if (bricks[i].Contains(ball.x_position + ball.x_velocity, ball.y_position + ball.y_velocity))
 		{
-			brick.color = ConsoleColor(brick.color - 1);
+			bricks[i].color = ConsoleColor(bricks[i].color - 1);
 			ball.y_velocity *= -1;
 
 			// TODO #5 - If the ball hits the same brick 3 times (color == black), remove it from the vector
-			if (brick.color == Black)
+			if (bricks[i].color == Black)
 			{
-				size_t index = &brick - &bricks[0];
-				bricks.erase(bricks.begin() + index);
+				bricks.erase(bricks.begin() + i);
 			}
 		}
 	}
 
 	// TODO #6 - If no bricks remain, pause ball and display (render) victory text with R to reset
 
+	if (bricks.empty())
+	{
+		
+	}
 
 	if (paddle.Contains(ball.x_position + ball.x_velocity, ball.y_velocity + ball.y_position))
 	{
