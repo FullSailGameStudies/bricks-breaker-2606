@@ -28,7 +28,7 @@ void Game::Reset()
 
 	// TODO #2 - Add this brick and 4 more bricks to the vector
 	
-	for (int i = 0; i < 5; i++)
+	for (int i = 0; i < 1; i++)
 	{
 		Box brick;
 		brick.width = 10;
@@ -82,11 +82,21 @@ void Game::Render() const
 	
 	paddle.Draw();
 	ball.Draw();
+	
 
 	// TODO #3 - Update render to render all bricks
 	for (auto& b : bricks)
 	{
 		b.Draw();
+	}
+
+	if (gameWon)
+	{
+		std::string win = "You win! Press 'R' to play again.";
+		int width = Console::WindowHeight()/ 2;
+		int height = Console::WindowHeight() / 2;
+		Console::SetCursorPosition(width, height);
+		std::cout << win;
 	}
 
 	Console::Lock(false);
@@ -114,7 +124,9 @@ void Game::CheckCollision()
 
 	if (bricks.empty())
 	{
-		
+		ball.x_velocity = 0;
+		ball.y_velocity = 0;
+		gameWon = true;
 	}
 
 	if (paddle.Contains(ball.x_position + ball.x_velocity, ball.y_velocity + ball.y_position))
