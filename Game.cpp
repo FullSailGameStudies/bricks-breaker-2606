@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Game.h"
+#include <cstring>
 
 Game::Game()
 {
@@ -8,6 +9,7 @@ Game::Game()
 
 void Game::Reset()
 {
+	lost = false;
 	Console::SetWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
 	Console::CursorVisible(false);
 	paddle.width = 12;
@@ -60,8 +62,12 @@ bool Game::Update()
 	if (GetAsyncKeyState('R') & 0x1)
 		Reset();
 
+	if (lost || bricks.empty())
+		return true;
+
 	ball.Update();
-	CheckCollision();
+	if (ball.moving)
+		CheckCollision();
 	return true;
 }
 
@@ -80,12 +86,31 @@ void Game::Render() const
 		brick.Draw();
 	}
 
+	if (lost || bricks.empty())
+	{
+		const char* message = lost
+			? "You lose. Press R to play again."
+			: "You win! Press R to play again.";
+
+		const int x = (WINDOW_WIDTH - static_cast<int>(std::strlen(message))) / 2;
+		Console::ForegroundColor(ConsoleColor::White);
+		Console::SetCursorPosition(x, WINDOW_HEIGHT / 2);
+		std::cout << message << std::flush;
+	}
+
 	Console::Lock(false);
 }
 
 void Game::CheckCollision()
 {
 	// TODO #4 - Update collision to check all bricks
+	if (ball.y_position >= WINDOW_HEIGHT - 1)
+	{
+		lost = true;
+		ball.moving = false;
+		return;
+	}
+
 	for (auto brick = bricks.begin(); brick != bricks.end(); ++brick)
 	{
 		if (brick->Contains(ball.x_position + ball.x_velocity,
@@ -101,6 +126,12 @@ void Game::CheckCollision()
 
 			break;
 		}
+	}
+
+	if (bricks.empty())
+	{
+		ball.moving = false;
+		return;
 	}
 
 		// TODO #5 - If the ball hits the same brick 3 times (color == black), remove it from the vector
