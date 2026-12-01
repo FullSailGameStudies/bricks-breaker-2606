@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Game.h"
+#include <cstring>
 
 Game::Game()
 {
@@ -8,6 +9,7 @@ Game::Game()
 
 void Game::Reset()
 {
+	lost = false;
 	Console::SetWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
 	Console::CursorVisible(false);
 	paddle.width = 12;
@@ -20,12 +22,18 @@ void Game::Reset()
 	ResetBall();
 
 	// TODO #2 - Add this brick and 4 more bricks to the vector
-	brick.width = 10;
-	brick.height = 2;
-	brick.x_position = 0;
-	brick.y_position = 5;
-	brick.doubleThick = true;
-	brick.color = ConsoleColor::DarkGreen;
+	bricks.clear();
+	for (int index = 0; index < 5; ++index)
+	{
+		Box brick;
+		brick.width = 10;
+		brick.height = 2;
+		brick.x_position = 7 + index * 14;
+		brick.y_position = 5;
+		brick.doubleThick = true;
+		brick.color = ConsoleColor::DarkGreen;
+		bricks.push_back(brick);
+	}
 }
 
 void Game::ResetBall()
@@ -54,8 +62,12 @@ bool Game::Update()
 	if (GetAsyncKeyState('R') & 0x1)
 		Reset();
 
+	if (lost || bricks.empty())
+		return true;
+
 	ball.Update();
-	CheckCollision();
+	if (ball.moving)
+		CheckCollision();
 	return true;
 }
 
@@ -69,7 +81,22 @@ void Game::Render() const
 	ball.Draw();
 
 	// TODO #3 - Update render to render all bricks
-	brick.Draw();
+	for (const Box& brick : bricks)
+	{
+		brick.Draw();
+	}
+
+	if (lost || bricks.empty())
+	{
+		const char* message = lost
+			? "You lose. Press R to play again."
+			: "You win! Press R to play again.";
+
+		const int x = (WINDOW_WIDTH - static_cast<int>(std::strlen(message))) / 2;
+		Console::ForegroundColor(ConsoleColor::White);
+		Console::SetCursorPosition(x, WINDOW_HEIGHT / 2);
+		std::cout << message << std::flush;
+	}
 
 	Console::Lock(false);
 }
@@ -77,14 +104,38 @@ void Game::Render() const
 void Game::CheckCollision()
 {
 	// TODO #4 - Update collision to check all bricks
-	if (brick.Contains(ball.x_position + ball.x_velocity, ball.y_position + ball.y_velocity))
+	if (ball.y_position >= WINDOW_HEIGHT - 1)
 	{
-		brick.color = ConsoleColor(brick.color - 1);
-		ball.y_velocity *= -1;
+		lost = true;
+		ball.moving = false;
+		return;
+	}
+
+	for (auto brick = bricks.begin(); brick != bricks.end(); ++brick)
+	{
+		if (brick->Contains(ball.x_position + ball.x_velocity,
+			ball.y_position + ball.y_velocity))
+		{
+			ball.y_velocity *= -1;
+			++brick->hitsTaken;
+
+			if (brick->hitsTaken == 3)
+			{
+				bricks.erase(brick);
+			}
+
+			break;
+		}
+	}
+
+	if (bricks.empty())
+	{
+		ball.moving = false;
+		return;
+	}
 
 		// TODO #5 - If the ball hits the same brick 3 times (color == black), remove it from the vector
 
-	}
 
 	// TODO #6 - If no bricks remain, pause ball and display (render) victory text with R to reset
 
