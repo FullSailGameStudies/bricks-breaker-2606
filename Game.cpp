@@ -62,6 +62,10 @@ bool Game::Update()
 	if (GetAsyncKeyState('R') & 0x1)
 		Reset();
 
+	if (bricks.empty() || ball.y_position >= WINDOW_HEIGHT - 1)
+	{
+		ball.moving = false;
+	}
 	ball.Update();
 	CheckCollision();
 	return true;
@@ -86,6 +90,12 @@ void Game::Render() const
 		Console::ForegroundColor(ConsoleColor::White);
 		Console::SetCursorPosition((WINDOW_WIDTH - 32) / 2, WINDOW_HEIGHT / 2);
 		std::cout << "You win! Press 'R' to play again.";
+	}
+	else if (ball.y_position >= WINDOW_HEIGHT - 1)
+	{
+		Console::ForegroundColor(ConsoleColor::White);
+		Console::SetCursorPosition((WINDOW_WIDTH - 33) / 2, WINDOW_HEIGHT / 2);
+		std::cout << "You lose. Press 'R' to play again.";
 	}
 	    Console::Lock(false);
 }
@@ -122,4 +132,8 @@ void Game::CheckCollision()
 	}
 
 	// TODO #7 - If ball touches bottom of window, pause ball and display (render) defeat text with R to reset
+	if (ball.y_position >= WINDOW_HEIGHT - 1)
+	{
+		ball.moving = false;
+	}
 };
