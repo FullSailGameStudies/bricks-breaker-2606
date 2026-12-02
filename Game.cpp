@@ -8,6 +8,9 @@ Game::Game()
 
 void Game::Reset()
 {
+	gameState = GameState::Playing;
+	bricks.clear();
+
 	Console::SetWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
 	Console::CursorVisible(false);
 	paddle.width = 12;
@@ -19,13 +22,24 @@ void Game::Reset()
 	ball.color = ConsoleColor::Cyan;
 	ResetBall();
 
-	// TODO #2 - Add this brick and 4 more bricks to the vector
-	brick.width = 10;
-	brick.height = 2;
-	brick.x_position = 0;
-	brick.y_position = 5;
-	brick.doubleThick = true;
-	brick.color = ConsoleColor::DarkGreen;
+	// dynamically calculate horizontal spacing so 5 bricks fit evenly on screen
+	const int brickCount = 5;
+	const int brickWidth = 10;
+	const int spacing = (WINDOW_WIDTH - (brickCount * brickWidth)) / (brickCount + 1);
+
+	for (int i = 0; i < brickCount; ++i)
+	{
+		Box newBrick;
+		newBrick.width = brickWidth;
+		newBrick.height = 2;
+		newBrick.x_position = spacing + i * (brickWidth + spacing);
+		newBrick.y_position = 5;
+		newBrick.doubleThick = true;
+		newBrick.color = ConsoleColor::DarkCyan;
+
+		//store each brick value in vector
+		bricks.push_back(newBrick);
+	}
 }
 
 void Game::ResetBall()
@@ -68,31 +82,65 @@ void Game::Render() const
 	paddle.Draw();
 	ball.Draw();
 
-	// TODO #3 - Update render to render all bricks
-	brick.Draw();
+	// iterating by const refs to avoid unnecessary box copies during render
+	for (const Box& currentBrick : bricks)
+	{
+		currentBrick.Draw();
+	}
+
+	// text output set in redner "Obviously" - professor Snape
+	if (gameState == GameState::Won)
+	{
+		const char* winMsg = "You win! Press 'R' to play again";
+		Console::SetCursorPosition((WINDOW_WIDTH - 33) / 2, WINDOW_HEIGHT / 2);
+		Console::ForegroundColor(ConsoleColor::Green);
+		std::cout << winMsg;
+	}
+	else if (gameState == GameState::Lost)
+	{
+		const char* loseMsg = "You lose. Press 'R' to play again.";
+		Console::SetCursorPosition((WINDOW_WIDTH - 34) / 2, WINDOW_HEIGHT / 2);
+		Console::ForegroundColor(ConsoleColor::Red);
+		std::cout << loseMsg;
+	}
 
 	Console::Lock(false);
 }
 
 void Game::CheckCollision()
 {
-	// TODO #4 - Update collision to check all bricks
-	if (brick.Contains(ball.x_position + ball.x_velocity, ball.y_position + ball.y_velocity))
+	// check the balls position with each active brick 
+	for (size_t i = 0; i < bricks.size(); ++i)
 	{
-		brick.color = ConsoleColor(brick.color - 1);
-		ball.y_velocity *= -1;
-
-		// TODO #5 - If the ball hits the same brick 3 times (color == black), remove it from the vector
-
+		if (bricks[i].Contains(ball.x_position + ball.x_velocity, ball.y_position + ball.y_velocity))
+		{
+			bricks[i].color = ConsoleColor(bricks[i].color - 1);
+			ball.y_velocity *= -1;
+			// erase brick after 3 collision so no ghost collisions occurs
+			if (bricks[i].color == ConsoleColor::Black)
+			{
+				bricks.erase(bricks.begin() + i);
+			}
+			break;
+		}
 	}
 
-	// TODO #6 - If no bricks remain, pause ball and display (render) victory text with R to reset
-
+	// check for win con immediatly after brick uodate so ball pauses on final hit
+	if (bricks.empty())
+	{
+		ball.moving = false;
+		gameState = GameState::Won;
+	}
 
 	if (paddle.Contains(ball.x_position + ball.x_velocity, ball.y_velocity + ball.y_position))
 	{
 		ball.y_velocity *= -1;
 	}
 
-	// TODO #7 - If ball touches bottom of window, pause ball and display (render) defeat text with R to reset
-}
+	// detects if ball reaches bottom of screen to trigger lose state
+	if (ball.y_position >= WINDOW_HEIGHT - 1)
+	{
+		ball.moving = false;
+		gameState = GameState::Lost;
+	}
+};

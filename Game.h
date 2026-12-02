@@ -1,14 +1,22 @@
 #pragma once
+#include <vector>
 #include "Box.h"
 #include "Ball.h"
 
 class Game
 {
+	// scoped enum to track win/lose state render
+	enum class GameState
+	{
+		Playing,
+		Won,
+		Lost
+	};
+
 	Ball ball;
 	Box paddle;
-
-	// TODO #1 - Instead of storing 1 brick, store a vector of bricks (by value)
-	Box brick;
+	std::vector<Box> bricks;
+	GameState gameState = GameState::Playing;
 
 public:
 	Game();
