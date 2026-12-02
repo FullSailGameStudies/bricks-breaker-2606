@@ -29,7 +29,7 @@ void Game::Reset()
 		b.y_position = 5;
 		b.doubleThick = true;
 		b.color = ConsoleColor::DarkGreen;
-		brick.push_back(b);
+		bricks.push_back(b);
 	}
 }
 
@@ -74,7 +74,7 @@ void Game::Render() const
 	ball.Draw();
 
 	// TODO #3 - Update render to render all bricks
-	for (const Box& b : brick)
+	for (const Box& b : bricks)
 		b.Draw();
 
 	Console::Lock(false);
@@ -83,7 +83,7 @@ void Game::Render() const
 void Game::CheckCollision()
 {
 	// TODO #4 - Update collision to check all bricks
-	for (Box& b : brick)
+	for (Box& b : bricks)
 	{
 		if (b.Contains(ball.x_position + ball.x_velocity, ball.y_position + ball.y_velocity))
 		{
