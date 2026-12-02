@@ -28,7 +28,7 @@ void Game::Reset()
 		b.x_position = 5 + i * 15;
 		b.y_position = 5;
 		b.doubleThick = true;
-		b.color = ConsoleColor::DarkGreen;
+		b.color = ConsoleColor::DarkCyan;
 		bricks.push_back(b);
 	}
 }
