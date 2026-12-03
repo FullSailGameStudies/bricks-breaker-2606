@@ -3,6 +3,8 @@
 
 Game::Game()
 {
+	won = false;
+	won = false;
 	Reset();
 }
 
@@ -54,8 +56,10 @@ bool Game::Update()
 		paddle.x_position -= 2;
 
 	if (GetAsyncKeyState(VK_SPACE) & 0x1)
+	{
+		if (!won && !lost)
 		ball.moving = !ball.moving;
-
+	}
 	if (GetAsyncKeyState('R') & 0x1)
 		Reset();
 
@@ -76,12 +80,22 @@ void Game::Render() const
 	// TODO #3 - Update render to render all bricks
 	for (const Box& b : bricks)
 		b.Draw();
+	if (won)
+	{
+		const char* message = "You win! Press R to play again.";
+		Console::SetCursorPosition((WINDOW_WIDTH - (int)strlen(message)) / 2, WINDOW_HEIGHT / 2);
+		Console::ForegroundColor(ConsoleColor::White);
+		std::cout << message;
+	}
 
 	Console::Lock(false);
 }
 
 void Game::CheckCollision()
 {
+	if (won || lost)
+		return;
+
 	// TODO #4 - Update collision to check all bricks
 	for (size_t i = 0; i < bricks.size(); ++i)
 	{
@@ -102,7 +116,12 @@ void Game::CheckCollision()
 	}
 
 	// TODO #6 - If no bricks remain, pause ball and display (render) victory text with R to reset
-
+	if (bricks.empty())
+	{
+		ball.moving = false;
+		won = true;
+		return;
+	}
 
 	if (paddle.Contains(ball.x_position + ball.x_velocity, ball.y_velocity + ball.y_position))
 	{
