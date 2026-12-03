@@ -1,15 +1,19 @@
-#include "stdafx.h"
+	#include "stdafx.h"
 #include "Game.h"
 
 Game::Game()
 {
 	won = false;
-	won = false;
+	lost = false;
 	Reset();
 }
 
 void Game::Reset()
 {
+	won = false;
+	lost = false;
+	bricks.clear();
+
 	Console::SetWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
 	Console::CursorVisible(false);
 	paddle.width = 12;
@@ -88,6 +92,14 @@ void Game::Render() const
 		std::cout << message;
 	}
 
+	if (lost)
+	{
+		const char* message = "You lose. Press R to play again.";
+		Console::SetCursorPosition((WINDOW_WIDTH - (int)strlen(message)) / 2, WINDOW_HEIGHT / 2);
+		Console::ForegroundColor(ConsoleColor::White);
+		std::cout << message;
+	}
+
 	Console::Lock(false);
 }
 
@@ -129,4 +141,11 @@ void Game::CheckCollision()
 	}
 
 	// TODO #7 - If ball touches bottom of window, pause ball and display (render) defeat text with R to reset
+	if (ball.y_position + ball.y_velocity >= WINDOW_HEIGHT - 1)
+	{
+		ball.moving = false;
+		lost = true;
+		return;
+	}
+
 }
